@@ -1,0 +1,137 @@
+# Continuous integration for uMuse.
+# Every push and every pull request into main runs three jobs:
+#   1. privacy  - nothing private or secret is tracked in Git
+#   2. tests    - the Python unit tests, syntax checks and the reading-renderer check
+#   3. docker   - builds the Railway image and runs a real analysis on synthetic tones
+# No participant audio, vault, results or credentials are used anywhere in CI.
+
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Explicit bash turns on pipefail, so a failing command before a pipe fails the step.
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.14" # same as the Dockerfile
+  NODE_VERSION: "22"
+
+jobs:
+  privacy:
+    name: Privacy guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check tracked files for participant data and credentials
+        run: python3 .github/scripts/privacy_guard.py
+
+  tests:
+    name: Unit tests and renderer check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install the pinned app dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Python syntax check
+        run: python -m compileall -q scripts web tests
+
+      - name: Python unit tests
+        run: python -m unittest discover -s tests -v
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: JavaScript syntax check
+        run: for file in web/static/*.js tests/test_reading.js; do node --check "$file"; done
+
+      - name: Reading renderer contract check
+        env:
+          UMUSE_FIXTURE_DIR: ${{ runner.temp }}/umuse-visual-check
+        run: |
+          python tests/render_fixtures.py "$UMUSE_FIXTURE_DIR"
+          node tests/test_reading.js
+
+  docker:
+    name: Docker image and hosted smoke test
+    needs: [privacy, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_URL: http://127.0.0.1:8766
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build the image as Railway builds it (linux/amd64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: umuse:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start the container with throwaway credentials
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          printf 'UMUSE_USERNAME=ci\nUMUSE_PASSWORD=%s\n' "$password" > "$RUNNER_TEMP/smoke.env"
+          docker volume create umuse-ci-data
+          docker run -d --name umuse -p 8766:8765 --env-file "$RUNNER_TEMP/smoke.env" \
+            -v umuse-ci-data:/data umuse:ci
+          bash .github/scripts/wait_for_health.sh "$APP_URL" 120
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install the smoke test's one dependency
+        run: python -m pip install "$(grep -i '^numpy==' requirements.txt)"
+
+      - name: Upload synthetic tones and check the full analysis
+        id: smoke
+        run: |
+          python tests/smoke_hosted.py "$APP_URL" --credentials-file "$RUNNER_TEMP/smoke.env" \
+            | tee "$RUNNER_TEMP/smoke.out"
+          code="$(tail -n 1 "$RUNNER_TEMP/smoke.out" | python -c 'import json, sys; print(json.load(sys.stdin)["code"])')"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Restart and check the stored reading survives
+        env:
+          SMOKE_CODE: ${{ steps.smoke.outputs.code }}
+        run: |
+          docker restart umuse
+          bash .github/scripts/wait_for_health.sh "$APP_URL" 120
+          python tests/smoke_hosted.py "$APP_URL" --credentials-file "$RUNNER_TEMP/smoke.env" \
+            --read-code "$SMOKE_CODE"
+
+      - name: Container log (synthetic data only)
+        if: always()
+        run: docker logs umuse 2>&1 | tail -n 200 || true

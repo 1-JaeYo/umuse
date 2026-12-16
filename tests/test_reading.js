@@ -1,7 +1,11 @@
 // DOM contract check with synthetic data; not a browser or visual-layout test.
+// Fixtures come from tests/render_fixtures.py. CI passes their folder in UMUSE_FIXTURE_DIR;
+// locally the default is the folder used in the 23 November verification.
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
+const FIXTURES = process.env.UMUSE_FIXTURE_DIR || '/private/tmp/umuse-visual-check';
 class Element {
   constructor(tag) { this.tag=tag; this.children=[]; this.style={}; this.attrs={}; }
   setAttribute(k,v) { this.attrs[k]=v; }
@@ -15,7 +19,7 @@ const context = {document:{createElement(tag) { const node=new Element(tag);
 vm.createContext(context);
 vm.runInContext(fs.readFileSync('web/static/reading.js','utf8'),context);
 for(const name of ['available','partial','unavailable']) {
-  const wrapped=JSON.parse(fs.readFileSync(`/private/tmp/umuse-visual-check/${name}.fixture.json`));
+  const wrapped=JSON.parse(fs.readFileSync(path.join(FIXTURES, `${name}.fixture.json`)));
   const data=wrapped.payload, page=new Element('main');
   context.renderReading(data,null,page);
   const text=page.textContent;

@@ -11,6 +11,7 @@ import base64
 import io
 import json
 from pathlib import Path
+import sys
 import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -18,6 +19,9 @@ import uuid
 import wave
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from comparison_rules import MIN_SECTIONS_TO_COMPARE  # noqa: E402
 
 
 def recording():
@@ -86,7 +90,15 @@ def main():
         raise
     data = payload["data"]
     assert data["music"]["harmony"]["chord_source"]["tool"] == "Chordino"
-    assert {m["source"] for m in data["comparisons"]["matches"]} == {"McGill Billboard", "Harmonix"}
+    sources = {m["source"] for m in data["comparisons"]["matches"]}
+    assert "McGill Billboard" in sources, sources
+    # Since 16 Nov, shape comparisons need MIN_SECTIONS_TO_COMPARE detected sections.
+    # Below that, Harmonix (structure only) must show no matches; Billboard keeps chord matches.
+    sections = len(data["music"]["structure"].get("sections", []))
+    if sections < MIN_SECTIONS_TO_COMPARE:
+        assert "Harmonix" not in sources, f"Harmonix matched a reading with {sections} sections"
+    else:
+        assert "Harmonix" in sources, sources
     assert json.load(get("/results/" + payload["code"]))["data"] == data
     assert get("/reading/" + payload["code"]).status == 200
     print(json.dumps({"code": payload["code"], "synthetic_only": True,
