@@ -1,0 +1,84 @@
+# Deploy uMuse to the private Railway service with scripts/deploy.py, which uploads
+# only app code and public corpora. It does nothing until set up; see DEPLOYMENT.md,
+# "Deploying from GitHub Actions". Two ways to run it:
+#   - by hand: Actions -> Deploy -> Run workflow, on main
+#   - automatically after a green CI run on a push to main, only when the repository
+#     variable AUTO_DEPLOY is "true"
+# A deploy restarts the only container, so never run it during a session.
+
+name: Deploy
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Explicit bash turns on pipefail, so a failing command before a pipe fails the step.
+    shell: bash
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Railway
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       vars.AUTO_DEPLOY == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+      RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
+      RAILWAY_SERVICE_ID: ${{ vars.RAILWAY_SERVICE_ID }}
+      RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID }}
+      RAILWAY_PUBLIC_URL: ${{ vars.RAILWAY_PUBLIC_URL }}
+      RAILWAY_CLI_VERSION: ${{ vars.RAILWAY_CLI_VERSION || 'latest' }}
+    steps:
+      - name: Check the deployment settings are present
+        run: |
+          missing=""
+          for name in RAILWAY_API_TOKEN RAILWAY_PROJECT_ID RAILWAY_SERVICE_ID RAILWAY_ENVIRONMENT_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Not set up:$missing. See DEPLOYMENT.md, 'Deploying from GitHub Actions'."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          # After CI, deploy exactly the commit CI tested.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install the Railway CLI
+        run: npm install --global "@railway/cli@${RAILWAY_CLI_VERSION}"
+
+      - name: Apply service settings and upload the allowlisted bundle
+        run: |
+          python3 scripts/deploy.py --project "$RAILWAY_PROJECT_ID" \
+            --service "$RAILWAY_SERVICE_ID" --environment "$RAILWAY_ENVIRONMENT_ID"
+
+      - name: Check the service answers
+        if: env.RAILWAY_PUBLIC_URL != ''
+        run: |
+          # railway up --detach returns once the upload is accepted. This shows the
+          # service is up; Railway's deployment page shows whether the new build is live.
+          sleep 30
+          bash .github/scripts/wait_for_health.sh "$RAILWAY_PUBLIC_URL" 900

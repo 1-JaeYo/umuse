@@ -116,3 +116,26 @@ separate runtime choices and still require per-recording permission. The image c
 no model weights. There is no runtime download fallback. Linux timing, model terms and
 provisioning, Railway resource/request limits and human isolation-quality checks remain
 open. See [the implementation ledger](docs/SPRINT2-IMPLEMENTATION.md) before enabling anything.
+
+## Deploying from GitHub Actions (optional)
+
+`.github/workflows/deploy.yml` runs `scripts/deploy.py` on a GitHub runner, so it uploads
+the same allowlisted bundle as a deploy from your Mac. It does nothing until it is set up:
+
+1. In Railway, create an account token. `deploy.py` both updates the service settings
+   through Railway's API and uploads the bundle, and an account token covers both.
+2. In GitHub, open Settings, then Secrets and variables, then Actions. Add the secret
+   `RAILWAY_API_TOKEN`. Add the variables `RAILWAY_PROJECT_ID`, `RAILWAY_SERVICE_ID` and
+   `RAILWAY_ENVIRONMENT_ID` (the three IDs in the redeploy command above), and
+   `RAILWAY_PUBLIC_URL` (the app address above).
+3. Deploy by hand from Actions, then Deploy, then Run workflow on main, once CI on that
+   commit is green.
+4. For automatic deploys, add the variable `AUTO_DEPLOY` with the value `true`. Every green
+   CI run on a push to main then deploys that commit. Leave it unset while sessions are
+   running: a deploy restarts the only container and stops any analysis in progress.
+5. Optionally set `RAILWAY_CLI_VERSION` to the version that works on your Mac
+   (`railway --version`). The default installs the latest CLI.
+
+`railway up --detach` returns once Railway accepts the upload. The workflow then checks that
+`/healthz` answers; Railway's deployment page shows whether the new build went live. Keep the
+token only in GitHub's secrets. The privacy guard fails if one is written into a tracked file.

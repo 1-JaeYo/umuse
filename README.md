@@ -140,6 +140,23 @@ template.html         static reference page shell
   licence or a different font.
 
 
+## Continuous integration
+
+GitHub Actions runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on every push and on
+every pull request into main. Results are in the repository's Actions tab.
+
+| Job | What it checks |
+|---|---|
+| Privacy guard | No audio, vault, results, reference files, `.env` files or credentials are tracked ([`.github/scripts/privacy_guard.py`](.github/scripts/privacy_guard.py)) |
+| Unit tests and renderer check | Python and JavaScript syntax, `python -m unittest discover -s tests`, and `tests/test_reading.js` on fixtures from `tests/render_fixtures.py` |
+| Docker image and hosted smoke test | Builds the Railway image for linux/amd64, starts it with throwaway credentials, uploads synthetic tones with `tests/smoke_hosted.py`, then restarts it and reads the stored result back |
+
+CI never touches participant data. A green run shows that the app builds, analyses and stores
+readings; musical accuracy still needs a human reference. To run the renderer check by hand,
+generate the fixtures and point `UMUSE_FIXTURE_DIR` at them (the default is
+`/private/tmp/umuse-visual-check`). Deploying from Actions is optional and off by default; see
+[DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Deploying both frontend and backend
 
 The existing interface and Flask API run together in one Linux Docker service on Railway.
