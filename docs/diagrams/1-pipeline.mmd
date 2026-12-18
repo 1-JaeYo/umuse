@@ -1,0 +1,43 @@
+flowchart TD
+    classDef web fill:#E6EEF5,stroke:#4A6B8A,color:#1F1F1F
+    classDef step fill:#F4F1EA,stroke:#5B5B5B,color:#1F1F1F
+    classDef store fill:#EEF3E8,stroke:#5E7A4A,color:#1F1F1F
+    classDef stop fill:#F8E9E6,stroke:#A0584A,color:#1F1F1F
+    classDef choice fill:#FFFFFF,stroke:#5B5B5B,color:#1F1F1F
+
+    U["Upload form in the browser<br/><small>title, optional short-sketch box,<br/>vocal permission box when melody is on</small>"]:::web
+    A["POST /analyze<br/><small>researcher sign-in, same-origin check,<br/>MP3, WAV, AIFF, FLAC or M4A up to 200 MB</small>"]:::web
+    B{{"Another track<br/>being analysed?"}}:::choice
+    B409["409: wait and try again"]:::stop
+    R{{"Does the file<br/>decode to sound?"}}:::choice
+    R422["Stops here: the file<br/>never reaches the vault"]:::stop
+    V[("Private vault<br/><small>audio filed under a code such as p01</small>")]:::store
+    AN["analyse.py<br/><small>Essentia: key, tempo, beats, chroma<br/>Chordino: chords</small>"]:::step
+    RAW[("raw/&lt;code&gt;.raw.json")]:::store
+    C["convert.py<br/><small>chords to scale degrees,<br/>key reading, recurring loop</small>"]:::step
+    S["structure.py<br/><small>numbered sections and<br/>returning openings</small>"]:::step
+    K{{"Marked as a<br/>short sketch?"}}:::choice
+    SK["Comparisons skipped,<br/>reason shown on the page"]:::step
+    BB["billboard.py<br/><small>McGill Billboard: chord movement<br/>and section lengths</small>"]:::step
+    HX["harmonix.py<br/><small>Harmonix Set: section lengths only,<br/>run when sections were found</small>"]:::step
+    RULE["Section-length comparisons<br/>need at least 3 detected sections"]:::choice
+    M{{"Melody switched<br/>on for this install?"}}:::choice
+    MEL["Melody step<br/><small>see the melody permission flow</small>"]:::step
+    CK{{"check.py:<br/>does the reading pass<br/>the data check?"}}:::choice
+    BAD["422: not shown,<br/>any saved reading kept"]:::stop
+    RES[("results/&lt;code&gt;.json<br/><small>written to a temporary file,<br/>then swapped in</small>")]:::store
+    P["Reading page /reading/&lt;code&gt;<br/><small>loads /results/&lt;code&gt;</small>"]:::web
+
+    U --> A --> B
+    B -- yes --> B409
+    B -- no --> R
+    R -- no --> R422
+    R -- yes --> V --> AN --> RAW --> C --> S --> K
+    K -- yes --> SK --> M
+    K -- no --> BB --> HX --> M
+    RULE -.- BB
+    RULE -.- HX
+    M -- no --> CK
+    M -- yes --> MEL --> CK
+    CK -- no --> BAD
+    CK -- yes --> RES --> P

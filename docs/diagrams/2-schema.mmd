@@ -1,0 +1,31 @@
+flowchart LR
+    classDef root fill:#E6EEF5,stroke:#4A6B8A,color:#1F1F1F,text-align:left
+    classDef obj fill:#F4F1EA,stroke:#5B5B5B,color:#1F1F1F,text-align:left
+    classDef item fill:#EEF3E8,stroke:#5E7A4A,color:#1F1F1F,text-align:left
+
+    R["<b>Reading</b><br/>one JSON file per track:<br/>results/&lt;code&gt;.json"]:::root
+    T["<b>track</b><br/>code<br/>duration_seconds<br/>analysed_on<br/>pipeline<br/>kind <i>optional: sketch</i><br/>processing_location <i>local or hosted</i>"]:::obj
+    M["<b>music</b>"]:::obj
+    C["<b>comparisons</b><br/>available<br/>reason_if_unavailable<br/>matches"]:::obj
+    P["<b>population_context</b><br/>available<br/>statements: statement, basis"]:::obj
+    H["<b>harmony</b><br/>available<br/>key, mode, key_confidence<br/>key_reading<br/>chord_source, chord_filter<br/>loop<br/>chord_changes"]:::obj
+    S["<b>structure</b><br/>available<br/>settings<br/>sections"]:::obj
+    G["<b>groove</b><br/>available<br/>bpm<br/>beat_confidence<br/>beats_seconds"]:::obj
+    ML["<b>melody</b> <i>optional</i><br/>available<br/>reason_if_unavailable<br/>source: tool, version, separator,<br/>separator_version, model,<br/>covers_seconds, settings<br/>phrases"]:::obj
+    CC["<b>chord change</b><br/>at_seconds<br/>degree<br/>detail<br/>bass_degree<br/>strength"]:::item
+    SE["<b>section</b><br/>start_seconds<br/>end_seconds<br/>label<br/>repeats<br/>chord_changes_per_beat"]:::item
+    PH["<b>phrase</b><br/>start_seconds<br/>end_seconds<br/>range<br/>density<br/>length<br/>contour"]:::item
+    MA["<b>match</b><br/>source <i>McGill Billboard or Harmonix</i><br/>title, artist, year<br/>overall_similarity<br/>dimensions"]:::item
+
+    R --> T
+    R --> M
+    R --> C
+    R --> P
+    M --> H
+    M --> S
+    M --> G
+    M --> ML
+    H -- "list of" --> CC
+    S -- "list of" --> SE
+    ML -- "list of" --> PH
+    C -- "list of" --> MA

@@ -19,6 +19,12 @@ Built for Minerva CP193 (capstone), round one of user testing. The rules the app
 all **never invent a value**, are in [`CLAUDE.md`](CLAUDE.md). The page copy and the data field
 behind every line are in [`COPY.md`](COPY.md).
 
+## Architecture and data
+
+Diagrams of the analysis pipeline, the reading's data schema, the hosting setup and the melody
+permission flow are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). uMuse has no database:
+each reading is one JSON file, and [data/EXAMPLE.schema.json](data/EXAMPLE.schema.json) lists its fields.
+
 ## Requirements
 
 - macOS on Apple silicon (the chord detector is compiled for arm64)
