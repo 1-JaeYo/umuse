@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 34 334 305">
+  <!-- Stationary case, drawn in the same perspective as the spinning record. -->
+  <defs>
+    <linearGradient id="leather" x2=".12" y2="1">
+      <stop stop-color="#65ae8e"/><stop offset=".09" stop-color="#448f72"/>
+      <stop offset=".65" stop-color="#306b54"/><stop offset="1" stop-color="#174737"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".85" y2=".35">
+      <stop stop-color="#8accab"/><stop offset=".5" stop-color="#4a9674"/><stop offset="1" stop-color="#31684f"/>
+    </linearGradient>
+    <linearGradient id="side" x2=".85" y2=".35">
+      <stop stop-color="#305c4c"/><stop offset=".35" stop-color="#143e30"/><stop offset="1" stop-color="#0c251e"/>
+    </linearGradient>
+    <radialGradient id="lining" cx=".33" cy=".25" r=".86">
+      <stop stop-color="#244d40"/><stop offset=".65" stop-color="#163329"/><stop offset="1" stop-color="#091913"/>
+    </radialGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#010a07"/><stop offset=".085" stop-color="#05140b" stop-opacity="0"/>
+      <stop offset=".94" stop-color="#01130c" stop-opacity="0"/><stop offset="1" stop-color="#010b07" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="deck" x2=".25" y2="1">
+      <stop stop-color="#030907"/><stop offset=".62" stop-color="#15241f"/><stop offset="1" stop-color="#304038"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#75512e"/><stop offset=".12" stop-color="#ead3a6"/><stop offset=".35" stop-color="#a8804a"/>
+      <stop offset=".58" stop-color="#f8e0ae"/><stop offset=".76" stop-color="#c6a26e"/><stop offset="1" stop-color="#725336"/>
+    </linearGradient>
+    <linearGradient id="grip" x2="0" y2="1">
+      <stop stop-color="#101815"/><stop offset=".32" stop-color="#46534c"/><stop offset=".8" stop-color="#18221f"/><stop offset="1" stop-color="#050908"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2=".4" y2="1">
+      <stop stop-color="#eedfbc"/><stop offset=".5" stop-color="#fff4da"/><stop offset="1" stop-color="#adab94"/>
+    </linearGradient>
+    <pattern id="weave" width="2" height="2" patternUnits="userSpaceOnUse">
+      <circle r=".54" cx=".5" cy=".5" fill="#443c30"/><circle r=".54" cx="1.5" cy="1.5" fill="#514838"/>
+    </pattern>
+    <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".84" numOctaves="3"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="3.2" intercept="-1.1"/>
+        <feFuncG type="linear" slope="3.2" intercept="-1.1"/>
+        <feFuncB type="linear" slope="3.2" intercept="-1.1"/>
+      </feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <g id="grille">
+      <rect x="-1" y="-1" width="51" height="38" rx="3" fill="#0a211b" stroke="#81ae90" stroke-width=".7"/>
+      <rect width="49" height="36" rx="2" fill="url(#ivory)"/>
+      <rect width="49" height="36" rx="2" fill="url(#weave)" opacity=".74"/>
+      <path d="M1 34V2Q1 1 3 1H48" stroke="#fff8de" fill="none" opacity=".6"/>
+    </g>
+    <g id="lug">
+      <rect x="-13" y="-7" width="26" height="15" rx="1.8" fill="url(#metal)" stroke="#48341f"/>
+      <rect x="-12" y="-6" width="24" height="12" rx="1.2" fill="none" stroke="#fff3c6" stroke-width=".65"/>
+      <path d="M-9 0h1m16 0h1" stroke-linecap="round" stroke="#49311d" stroke-width="2.8"/>
+      <rect x="-5" y="-4" width="10" height="10" rx="3" fill="#392d20" stroke="#dfbd83"/>
+      <rect x="-3" y="1" width="6" height="24" rx="3" fill="url(#metal)" stroke="#48341f" stroke-width=".7"/>
+    </g>
+  </defs>
+
+  <!-- Open cover: top lip, right wall, inset fabric and clasp. -->
+  <path d="M63 57Q64 50 78 45Q81 44 89 44L300 49Q309 49 310 60L320 211Q321 219 311 231Z" fill="url(#edge)"/>
+  <path d="M301 53Q308 52 310 67L320 211Q321 218 311 231L301 68Z" fill="url(#side)"/>
+  <path d="M64 54Q70 46 82 45l6 .2-8 8ZM289 49l11 .3q9 0 10 11l.3 4-7-5Z" fill="url(#metal)"/>
+  <path d="M70 53 295 59Q303 59 304 68L313 225Q313 233 306 232L86 216 62 62Q61 54 70 53Z" fill="url(#leather)" stroke="#0d281f"/>
+  <path d="M65 56Q67 54 72 54L295 60Q302 60 303 67" fill="none" stroke="#abe3bc" opacity=".6"/>
+  <path d="M69 60 295 66Q298 66 298 70L306 222 90 208Z" fill="url(#lining)"/>
+  <path d="M69 60 295 66Q298 66 298 70L306 222 90 208Z" fill="url(#rim)"/>
+  <path d="M69 60 295 66Q298 66 298 70L306 222 296 212 289 74 87 68 103 201 90 208Z" fill="#050e0a" opacity=".62"/>
+  <path d="M90 208 103 199 296 212 306 222Z" fill="#040d09"/>
+  <path d="M63 56 79 44 305 50 320 216 310 231 86 216Z" filter="url(#grain)" opacity=".31" style="mix-blend-mode:overlay"/>
+  <g transform="translate(180 51) skewX(-34)">
+    <rect x="-8" y="-5" width="16" height="10" rx="2" fill="url(#metal)" stroke="#50331b"/>
+    <path d="M-5 0v-7q0-2 2-2h6q2 0 2 2v7" stroke="#4f3924" stroke-width="3.3" fill="none"/>
+    <path d="M-5 0v-7q0-2 2-2h6q2 0 2 2v7" stroke="url(#metal)" stroke-width="1.6" fill="none"/>
+    <path d="M-6 2H6" stroke="#654a2d" stroke-width="2"/>
+  </g>
+
+  <!-- Deep emerald case and the recessed charcoal turntable bed. -->
+  <path d="M23 298v9q0 4 13 3l6-1v-9m184 14v15q0 4 12 3l6-2v-12" fill="#090e0c"/>
+  <path d="M245 273 310 236 309 273Q309 281 302 286L255 325Q250 329 241 327Z" fill="url(#side)" stroke="#234e3d"/>
+  <path d="M2 255 84 214 308 235Q312 235 307 239L253 279Z" fill="#3c765d"/>
+  <path d="M5 254 85 215 306 236 251 275Z" fill="url(#deck)"/>
+  <path d="M247 276 307 236" stroke="#83af90" stroke-width=".8"/>
+  <path d="M1 254 251 275 249 319Q249 327 241 327L10 303Q2 302 2 295Z" fill="url(#leather)"/>
+  <path d="M2 254 251 275 310 236 308 280 250 327 2 302Z" filter="url(#grain)" opacity=".46" style="mix-blend-mode:overlay"/>
+  <path d="M3 255 247 276" stroke="#a7d6ad" stroke-width=".9" opacity=".7"/>
+  <path d="M5 297 242 322M256 317l48-39" stroke="#081d15" opacity=".6" stroke-dasharray="2 1" fill="none"/>
+  <path d="M2 286 14 288 15 298 22 300 22 304 9 303Q1 302 2 294ZM231 308 250 310 257 305 257 319Q255 329 242 328L230 326Z" fill="url(#metal)" stroke="#6b5436" stroke-width=".6"/>
+  <path d="M231 309 248 311M3 287l10 1" stroke="#f7e6c1" fill="none"/>
+  <path d="M246 313h1M7 291h1" stroke="#664b2a" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- The controls and carrying hardware share the front edge's slope. -->
+  <g transform="matrix(1 .088 0 1 1 253)">
+    <use href="#grille" x="14" y="9"/>
+    <use href="#grille" x="177" y="10"/>
+    <rect x="108" y="1" width="19" height="19" rx="2" fill="url(#metal)" stroke="#57452d"/>
+    <rect x="111" y="1" width="13" height="15" rx="3" fill="#463421" stroke="#e9d0a5"/>
+    <path d="M113 1h9v10l-2 2h-5l-2-2Z" fill="url(#metal)"/>
+    <path d="M78 14V35Q78 40 83 40H151Q158 40 158 34V15" fill="none" stroke="#081b16" stroke-width="11" opacity=".55"/>
+    <use href="#lug" x="77" y="11"/>
+    <use href="#lug" x="161" y="11"/>
+    <path d="M73 34Q74 31 79 31H158Q164 31 164 37V42Q164 47 158 47L79 46Q72 46 73 40Z" fill="url(#grip)" stroke="#050c0a"/>
+    <path d="M78 34H158" stroke="#94a391" opacity=".44"/>
+    <path d="M76 32v12m84-12v13" stroke="#0b1410" stroke-width="2"/>
+  </g>
+</svg>
