@@ -1,0 +1,38 @@
+flowchart TB
+    classDef person fill:#E6EEF5,stroke:#4A6B8A,color:#1F1F1F
+    classDef box fill:#F4F1EA,stroke:#5B5B5B,color:#1F1F1F
+    classDef store fill:#EEF3E8,stroke:#5E7A4A,color:#1F1F1F
+    classDef ci fill:#F3EEF6,stroke:#7A5E8A,color:#1F1F1F
+
+    BR["Browser<br/><small>researcher and artist in a<br/>supervised session,<br/>one shared researcher sign-in</small>"]:::person
+
+    subgraph OC["Hosted server: Oracle Cloud free tier, https://158.101.5.250"]
+        direction TB
+        FW["Firewall<br/><small>80 and 443 open,<br/>SSH from one address</small>"]:::box
+        NG["nginx<br/><small>HTTPS with an auto-renewing<br/>Let's Encrypt certificate</small>"]:::box
+        OAPP["Docker container on 127.0.0.1:8765<br/><small>gunicorn, 1 worker, 4 threads,<br/>900-second timeout, restarts on reboot, no separation,<br/>1 GB memory and 2 GB swap</small>"]:::box
+        OVOL[("/srv/umuse/data mounted as /data<br/><small>uploads and readings</small>")]:::store
+        FW --> NG --> OAPP --- OVOL
+    end
+
+    subgraph LAP["Researcher's laptop (local mode)"]
+        direction TB
+        LAPP["Flask app on 127.0.0.1:8765<br/><small>full pipeline, including optional<br/>Demucs separation and melody</small>"]:::box
+        LV[("Private vault<br/><small>audio, participant codes,<br/>consent and identity records,<br/>kept outside the repository</small>")]:::store
+        LR[("raw/, results/, consents/<br/><small>git-ignored</small>")]:::store
+        LAPP --- LV
+        LAPP --- LR
+    end
+
+    subgraph GH["GitHub (private repository)"]
+        direction TB
+        REPO["Code and public<br/>annotation corpora"]:::ci
+        CI["GitHub Actions CI on every push and PR<br/><small>privacy check, unit tests,<br/>Docker build and smoke test</small>"]:::ci
+        DEP["Deploy workflow for Railway<br/><small>written, switched off</small>"]:::ci
+        REPO --> CI
+        REPO -.-> DEP
+    end
+
+    BR -- "HTTPS" --> FW
+    LAPP -. "code bundle, built on the server" .-> OAPP
+    LAPP -. "git push" .-> REPO

@@ -1,0 +1,35 @@
+flowchart TD
+    classDef step fill:#F4F1EA,stroke:#5B5B5B,color:#1F1F1F
+    classDef store fill:#EEF3E8,stroke:#5E7A4A,color:#1F1F1F
+    classDef stop fill:#F8E9E6,stroke:#A0584A,color:#1F1F1F
+    classDef choice fill:#FFFFFF,stroke:#5B5B5B,color:#1F1F1F
+    classDef note fill:#E6EEF5,stroke:#4A6B8A,color:#1F1F1F
+
+    A{{"Installation has<br/>UMUSE_SEPARATION=1 and UMUSE_MELODY=1?"}}:::choice
+    F["Artist's consent form<br/><small>signed before the session, kept outside the app;<br/>covers the temporary vocal stem as its own choice</small>"]:::note
+    OFF["No permission box on the form,<br/>no melody step, nothing separated<br/><small>the default, and how both hosted servers run</small>"]:::stop
+    B["Researcher ticks or leaves<br/>the permission box for this recording"]:::step
+    LOG[("consents/&lt;code&gt;.jsonl<br/><small>each choice appended with its date,<br/>yes or no</small>")]:::store
+    C{{"Box ticked?"}}:::choice
+    NO["Melody shown as unavailable:<br/>vocal separation was not authorised"]:::stop
+    W["Temporary folder work/&lt;code&gt;-…"]:::step
+    D["Demucs 4.1.0 in a separate process<br/><small>offline model already on the machine,<br/>one processor thread, time limit 300 s by default</small>"]:::step
+    E{{"Separation and pitch<br/>reading succeeded?"}}:::choice
+    FAIL["Melody shown as unavailable,<br/>with the reason<br/><small>time limit, missing model or another error;<br/>the rest of the reading is still shown</small>"]:::stop
+    P["Essentia Melodia reads the pitch of vocals.wav"]:::step
+    N["Notes: at least 0.10 s,<br/>a 0.75-semitone change starts a new one<br/><small>Phrases: a gap over 0.35 s ends one,<br/>phrases under 0.30 s are left out</small>"]:::step
+    PH["For each phrase: times, pitch span,<br/>note density, length, contour"]:::step
+    DEL["Temporary folder and stem deleted<br/><small>also after a failure or a timeout,<br/>and abandoned folders are cleared on restart</small>"]:::step
+    OUT["Melody section of the reading<br/><small>labelled experimental and<br/>not checked by a musician</small>"]:::step
+    EV[("raw/&lt;code&gt;.melody.raw.json<br/><small>private evidence for checking</small>")]:::store
+
+    A -- no --> OFF
+    A -- yes --> B --> LOG --> C
+    C -- no --> NO
+    C -- yes --> W --> D --> P --> E
+    E -- no --> FAIL
+    E -- yes --> N --> PH --> DEL
+    FAIL --> DEL
+    PH --> OUT
+    PH --> EV
+    F -.-> B
