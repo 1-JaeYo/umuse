@@ -17,12 +17,11 @@
   const newAnalysis = document.getElementById("new-analysis");
   const art = document.querySelector(".record-art");
   const motionButton = art.querySelector(".record-motion");
+  const previewButton = art.querySelector(".record-preview");
+  const previewAudio = art.querySelector(".record-audio");
+  const previewFeedback = art.querySelector(".record-feedback");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let recordPaused = false;
-  function clearRecordTilt() {
-    art.style.removeProperty("--tilt-x");
-    art.style.removeProperty("--tilt-y");
-  }
   function updateRecordMotion() {
     const playing = !motion.matches && !recordPaused;
     art.classList.toggle("is-running", playing);
@@ -30,7 +29,6 @@
     const action = playing ? "Pause vinyl animation" : "Resume vinyl animation";
     motionButton.setAttribute("aria-label", action);
     motionButton.title = action;
-    if (!playing) clearRecordTilt();
   }
   art.classList.add("motion-ready");
   motionButton.addEventListener("click", () => {
@@ -39,15 +37,51 @@
   });
   motion.addEventListener("change", updateRecordMotion);
   updateRecordMotion();
-  art.addEventListener("pointermove", event => {
-    if (!art.classList.contains("is-running") || event.pointerType === "touch") return;
-    const rect = art.getBoundingClientRect();
-    art.style.setProperty("--tilt-x", `${(0.5 - (event.clientY - rect.top) / rect.height) * 7}deg`);
-    art.style.setProperty("--tilt-y", `${((event.clientX - rect.left) / rect.width - 0.5) * 10}deg`);
-  }, { passive: true });
-  art.addEventListener("pointerleave", clearRecordTilt);
   let droppedFile;
   const selectedFile = () => droppedFile || fileInput.files[0];
+  let previewUrl;
+
+  function updatePreviewLabel() {
+    previewButton.textContent = previewAudio.paused || previewAudio.ended ? "Play preview" : "Pause preview";
+  }
+  function showPreviewError() {
+    if (!previewUrl) return;
+    previewFeedback.textContent = "Your browser couldn’t play this file. You can still analyze it.";
+    previewFeedback.hidden = false;
+    updatePreviewLabel();
+  }
+  function clearPreview() {
+    if (previewUrl) {
+      previewAudio.pause();
+      previewAudio.removeAttribute("src");
+      previewAudio.load();
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = undefined;
+    }
+    previewFeedback.hidden = true;
+    updatePreviewLabel();
+  }
+  for (const event of ["play", "pause", "ended"]) previewAudio.addEventListener(event, updatePreviewLabel);
+  previewAudio.addEventListener("error", showPreviewError);
+  previewButton.addEventListener("click", async () => {
+    const file = selectedFile();
+    if (!file || checkFile() || fields.disabled) return;
+    if (!previewAudio.paused && !previewAudio.ended) {
+      previewAudio.pause();
+      return;
+    }
+    previewFeedback.hidden = true;
+    if (!previewUrl) {
+      previewUrl = URL.createObjectURL(file);
+      previewAudio.src = previewUrl;
+    }
+    const source = previewUrl;
+    try {
+      await previewAudio.play();
+    } catch (error) {
+      if (source === previewUrl && error.name !== "AbortError") showPreviewError();
+    }
+  });
 
   function setFieldError(message) {
     fileError.textContent = message || "";
@@ -84,6 +118,8 @@
 
   function setBusy(on) {
     fields.disabled = on;  // stops a second submission while one is running
+    previewButton.disabled = on;
+    if (on) previewAudio.pause();
     status.hidden = !on;
     form.setAttribute("aria-busy", on ? "true" : "false");
     // The button stays lit and says what it is doing; the status line below still announces it.
@@ -93,6 +129,8 @@
 
   function showChosen() {
     const f = selectedFile();
+    clearPreview();
+    previewButton.hidden = Boolean(checkFile());
     well.classList.toggle("has-file", !!f);
     chosen.hidden = !f;
     chosen.textContent = f ? `Selected: ${f.name} (${(f.size / 1048576).toFixed(1)} MB)` : "";
