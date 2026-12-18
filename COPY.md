@@ -113,7 +113,7 @@ Harmonix songs are shown." If neither collection has any matches, the panel says
 "No song matches could be made from the available chords and sections." Corpus context
 can still appear below that message.
 
-### How this was made
+### How this was made in standalone exports
 | Line | Source |
 |---|---|
 | Chords by Chordino; key, tempo and sections from the uMuse analysis, run {date}. *(Moises: "Chords read from Moises on {date}. Key, tempo and sections from the uMuse analysis, run {date}.")* | chord_source.tool, observed_on, track.analysed_on |
@@ -197,8 +197,8 @@ These lines describe optional, experimental analysis. They do not establish accu
 | Melody: not analysed yet. {reason} | legacy melody.available = false; preserve its actual reason |
 | Matches in chord movement and section length | comparisons heading |
 | Scores run from 0 to 1. Open a match to see where the patterns line up. | scale and navigation text in the app, with the method under “What the scores compare” |
-| This recording was analysed on this computer. Its uploaded copy and results are stored in the local private vault and analysis folders. | track.processing_location = local |
-| This recording was analysed on the hosted uMuse service. Its uploaded copy and results are stored on the service's private volume. | track.processing_location = hosted |
+| This recording was analysed on this computer. Its uploaded copy and results are stored in the local private vault and analysis folders. | Standalone export with track.processing_location = local |
+| This recording was analysed on the hosted uMuse service. Its uploaded copy and results are stored on the service's private volume. | Standalone export with track.processing_location = hosted |
 | Vocal separation: {separator} {separator_version}, {model}. Pitch estimates: {tool} {version}. | melody.source; available melody only |
 
 No storage location is inferred for legacy readings with no processing_location field.

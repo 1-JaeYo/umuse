@@ -850,19 +850,24 @@ function renderReading(DATA, IDENTITY, page, { interactive = false } = {}) {
   appendSection("matches", comparisonsBlock());
 
   // ---- footer -----------------------------------------------------------------------------
-  const src = harmony.available ? harmony.chord_source : null;
-  const footer = el("footer", {}, src && src.tool !== "Essentia" && src.observed_on
-    ? `Chords read from ${src.tool} on ${src.observed_on}. Key, tempo and sections from the uMuse analysis, run ${DATA.track.analysed_on}.`
-    : src && src.tool === "Chordino"
-      ? `Chords by Chordino; key, tempo and sections from the uMuse analysis, run ${DATA.track.analysed_on}.`
-      : `Chords, key, tempo and sections from the uMuse analysis, run ${DATA.track.analysed_on}.`);
-  const location = DATA.track.processing_location;
-  if (location === "local") footer.append(el("p", {}, "This recording was analysed on this computer. Its uploaded copy and results are stored in the local private vault and analysis folders."));
-  if (location === "hosted") footer.append(el("p", {}, "This recording was analysed on the hosted uMuse service. Its uploaded copy and results are stored on the service's private volume."));
-  if (music.melody.available) {
-    const m = music.melody.source;
-    footer.append(el("p", {}, `Vocal separation: ${m.separator} ${m.separator_version}, ${m.model}. Pitch estimates: ${m.tool} ${m.version}.`));
+  if (!interactive || music.melody.available) {
+    const footer = el("footer", {});
+    if (!interactive) {
+      const src = harmony.available ? harmony.chord_source : null;
+      footer.append(src && src.tool !== "Essentia" && src.observed_on
+        ? `Chords read from ${src.tool} on ${src.observed_on}. Key, tempo and sections from the uMuse analysis, run ${DATA.track.analysed_on}.`
+        : src && src.tool === "Chordino"
+          ? `Chords by Chordino; key, tempo and sections from the uMuse analysis, run ${DATA.track.analysed_on}.`
+          : `Chords, key, tempo and sections from the uMuse analysis, run ${DATA.track.analysed_on}.`);
+      const location = DATA.track.processing_location;
+      if (location === "local") footer.append(el("p", {}, "This recording was analysed on this computer. Its uploaded copy and results are stored in the local private vault and analysis folders."));
+      if (location === "hosted") footer.append(el("p", {}, "This recording was analysed on the hosted uMuse service. Its uploaded copy and results are stored on the service's private volume."));
+    }
+    if (music.melody.available) {
+      const m = music.melody.source;
+      footer.append(el("p", {}, `Vocal separation: ${m.separator} ${m.separator_version}, ${m.model}. Pitch estimates: ${m.tool} ${m.version}.`));
+    }
+    page.append(footer);
   }
-  page.append(footer);
   if (interactive) window.sketchReading?.(page);
 }
